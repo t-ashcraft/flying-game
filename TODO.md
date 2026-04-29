@@ -39,9 +39,9 @@
 - [x] Game over and retry options
 
 ## Unsplash Backgrounds
-- Unsplash API fetch by theme
-- Background image caching
-- Apply background at level start
+- [x] Unsplash API fetch by theme
+- [x] Background image caching
+- [x] Apply background at level start
 
 ## Persistence
 - Save money, unlocked levels, upgrades to localStorage

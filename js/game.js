@@ -62,7 +62,7 @@
   Game.draw = () => {
     Game.ctx.clearRect(0, 0, Game.config.width, Game.config.height);
 
-    Game.ctx.fillStyle = "#080c16";
+    Game.ctx.fillStyle = "rgba(8, 12, 22, 0.7)";
     Game.ctx.fillRect(0, 0, Game.config.width, Game.config.height);
 
     if (Game.state === "playing") {
@@ -87,6 +87,7 @@
     const isBossLevel =
       Game.currentLevel.isBoss || levelIndex === Game.levels.list.length - 1;
     Game.boss = isBossLevel ? Game.createBoss(Game.currentLevel.difficulty) : null;
+    Game.api.applyBackground(Game.currentLevel.theme);
     Game.resetPlayer();
     Game.setState("playing");
   };

@@ -53,14 +53,32 @@ body {
   place-items: center;
 }
 
+#stage-bg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100%, 960px);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.3;
+  filter: saturate(0.9) contrast(1.05);
+  z-index: 0;
+  pointer-events: none;
+}
+
 #gameCanvas {
   width: min(100%, 960px);
   height: auto;
   aspect-ratio: 16 / 9;
-  background: #0a0f1c;
+  background: transparent;
   border-radius: 18px;
   border: 2px solid #263a5a;
   box-shadow: 0 20px 50px rgba(8, 12, 20, 0.6);
+  position: relative;
+  z-index: 1;
 }
 
 .screen {
@@ -74,6 +92,7 @@ body {
   flex-direction: column;
   gap: 16px;
   text-align: center;
+  z-index: 2;
 }
 
 .screen.is-visible {
