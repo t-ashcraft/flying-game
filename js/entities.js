@@ -77,18 +77,27 @@
   }
 
   class Bullet {
-    constructor(x, y, damage) {
+    constructor(x, y, damage, angleDeg) {
       this.x = x;
       this.y = y;
       this.radius = 3;
       this.speed = 520;
       this.damage = damage;
+      const radians = (angleDeg * Math.PI) / 180;
+      this.vx = Math.sin(radians) * this.speed;
+      this.vy = -Math.cos(radians) * this.speed;
       this.isDead = false;
     }
 
     update(dt) {
-      this.y -= this.speed * dt;
-      if (this.y < -10) {
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      if (
+        this.y < -10 ||
+        this.y > Game.config.height + 10 ||
+        this.x < -10 ||
+        this.x > Game.config.width + 10
+      ) {
         this.isDead = true;
       }
     }
@@ -101,10 +110,67 @@
     }
   }
 
+  class Enemy {
+    constructor(config) {
+      this.type = config.type;
+      this.x = config.x;
+      this.y = config.y;
+      this.width = config.width;
+      this.height = config.height;
+      this.speed = config.speed;
+      this.maxHealth = config.maxHealth;
+      this.health = this.maxHealth;
+      this.contactDamage = config.contactDamage;
+      this.reward = config.reward;
+      this.drift = config.drift;
+      this.frequency = config.frequency;
+      this.phase = Math.random() * Math.PI * 2;
+      this.time = 0;
+      this.color = config.color;
+      this.isDead = false;
+    }
+
+    update(dt) {
+      this.time += dt;
+      this.y += this.speed * dt;
+      if (this.drift > 0) {
+        this.x += Math.sin(this.time * this.frequency + this.phase) * this.drift * dt;
+        this.x = Math.max(this.width / 2, Math.min(Game.config.width - this.width / 2, this.x));
+      }
+    }
+
+    draw(ctx) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.fillStyle = this.color;
+      ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+
+      const barWidth = this.width;
+      const barHeight = 3;
+      const healthRatio = Math.max(0, this.health / this.maxHealth);
+      ctx.fillStyle = "#0b1220";
+      ctx.fillRect(-barWidth / 2, -this.height / 2 - 6, barWidth, barHeight);
+      ctx.fillStyle = "#ff6f61";
+      ctx.fillRect(-barWidth / 2, -this.height / 2 - 6, barWidth * healthRatio, barHeight);
+
+      ctx.restore();
+    }
+
+    getRect() {
+      return {
+        x: this.x - this.width / 2,
+        y: this.y - this.height / 2,
+        width: this.width,
+        height: this.height
+      };
+    }
+  }
+
   Game.resetPlayer = () => {
     const startX = Game.config.width / 2;
     const startY = Game.config.height - 80;
     Game.player = new Player(startX, startY);
+    Game.applyUpgrades(Game.player);
   };
 
   Game.updatePlayer = (dt) => {
@@ -120,23 +186,42 @@
   };
 
   Game.spawnBullets = (player) => {
-    const offsets = Game.getGunOffsets(player.guns);
-    offsets.forEach((offset) => {
-      Game.bullets.push(new Bullet(player.x + offset, player.y - player.height / 2, player.damage));
+    const slots = Game.getGunSlots(player.guns);
+    slots.forEach((slot) => {
+      Game.bullets.push(
+        new Bullet(
+          player.x + slot.offset,
+          player.y - player.height / 2,
+          player.damage,
+          slot.angle
+        )
+      );
     });
   };
 
-  Game.getGunOffsets = (guns) => {
+  Game.getGunSlots = (guns) => {
     if (guns === 2) {
-      return [-8, 8];
+      return [
+        { offset: -8, angle: 0 },
+        { offset: 8, angle: 0 }
+      ];
     }
     if (guns === 3) {
-      return [-12, 0, 12];
+      return [
+        { offset: -8, angle: 0 },
+        { offset: 8, angle: 0 },
+        { offset: 0, angle: -30 }
+      ];
     }
     if (guns >= 4) {
-      return [-18, -6, 6, 18];
+      return [
+        { offset: -10, angle: 0 },
+        { offset: 10, angle: 0 },
+        { offset: -18, angle: -30 },
+        { offset: 18, angle: 30 }
+      ];
     }
-    return [0];
+    return [{ offset: 0, angle: 0 }];
   };
 
   Game.updateBullets = (dt) => {
@@ -146,5 +231,49 @@
 
   Game.drawBullets = (ctx) => {
     Game.bullets.forEach((bullet) => bullet.draw(ctx));
+  };
+
+  Game.applyUpgrades = (player) => {
+    const upgrades = Game.storage.data.upgrades;
+    player.guns = upgrades.guns;
+    player.rateOfFire = upgrades.rateOfFire;
+    player.damage = upgrades.damage;
+    player.maxHealth = upgrades.maxHealth;
+    player.speed = upgrades.speed;
+    player.health = player.maxHealth;
+  };
+
+  Game.createEnemy = (type, x, y, difficulty) => {
+    const scale = 1 + (difficulty - 1) * 0.18;
+    if (type === "bruiser") {
+      return new Enemy({
+        type,
+        x,
+        y,
+        width: 42,
+        height: 34,
+        speed: 90 * scale,
+        maxHealth: 60 * scale,
+        contactDamage: 18 + difficulty * 3,
+        reward: Math.round(12 * scale),
+        drift: 16,
+        frequency: 1.2,
+        color: "#6fd0ff"
+      });
+    }
+    return new Enemy({
+      type: "scout",
+      x,
+      y,
+      width: 26,
+      height: 24,
+      speed: 160 * scale,
+      maxHealth: 26 * scale,
+      contactDamage: 10 + difficulty * 2,
+      reward: Math.round(5 * scale),
+      drift: 42,
+      frequency: 2.4,
+      color: "#ffd166"
+    });
   };
 })();

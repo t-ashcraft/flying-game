@@ -36,9 +36,16 @@ We are building a top-down shooter game where the player controls an upgradable 
 
 ## Upgrades
 - Buy additional guns: 2nd, 3rd, and 4th gun.
+- Movement speed increase.
 - Increased rate of fire.
 - Increased damage.
 - More health.
+
+## Weapon Firing Rules
+- Gun 1 shoots straight up.
+- Gun 2 shoots straight up, side by side with gun 1.
+- Gun 3 shoots at a 30 degree angle.
+- Gun 4 shoots at a 30 degree angle (opposite side of gun 3).
 
 ## Visuals and Backgrounds (Unsplash API)
 - Use the Unsplash API for level backgrounds.

@@ -10,7 +10,8 @@
         guns: 1,
         rateOfFire: 4,
         damage: 10,
-        maxHealth: 100
+        maxHealth: 100,
+        speed: 320
       }
     },
 

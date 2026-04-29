@@ -62,6 +62,9 @@
       if (state === "select") {
         this.renderLevelList();
       }
+      if (state === "shop") {
+        this.renderShop();
+      }
     },
 
     updateHud() {
@@ -100,10 +103,30 @@
 
     renderShop() {
       this.shopList.innerHTML = "";
-      const placeholder = document.createElement("div");
-      placeholder.className = "shop-item";
-      placeholder.innerHTML = "<span>Upgrades appear here. Coming soon.</span>";
-      this.shopList.appendChild(placeholder);
+      Game.upgrades.forEach((upgrade) => {
+        const item = document.createElement("div");
+        item.className = "shop-item";
+
+        const current = Game.storage.data.upgrades[upgrade.key];
+        const isMaxed = current >= upgrade.max;
+        const costLabel = isMaxed ? "Maxed" : `$${upgrade.cost}`;
+
+        const label = document.createElement("span");
+        label.textContent = `${upgrade.name} (${current}/${upgrade.max})`;
+
+        const button = document.createElement("button");
+        button.textContent = costLabel;
+        button.disabled = isMaxed || Game.storage.data.money < upgrade.cost;
+        button.addEventListener("click", () => {
+          Game.purchaseUpgrade(upgrade.key);
+          this.renderShop();
+          this.updateHud();
+        });
+
+        item.appendChild(label);
+        item.appendChild(button);
+        this.shopList.appendChild(item);
+      });
     },
 
     setGameOverText(text) {

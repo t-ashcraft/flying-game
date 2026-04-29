@@ -17,10 +17,10 @@
 - [x] Damage and health system
 
 ## Enemies
-- Define light/fast and slow/tanky types
-- Movement patterns and spawn logic
-- Enemy health bars (thin)
-- Collision and damage rules
+- [x] Define light/fast and slow/tanky types
+- [x] Movement patterns and spawn logic
+- [x] Enemy health bars (thin)
+- [x] Collision and damage rules
 
 ## Levels
 - Level data with themes and difficulty scaling
@@ -29,9 +29,9 @@
 - Enemy spawn waves per level
 
 ## Economy and Upgrades
-- Money earned from kills
-- Upgrade shop UI
-- Upgrade rules: rate of fire, damage, health, extra guns
+- [x] Money earned from kills
+- [x] Upgrade shop UI
+- [x] Upgrade rules: rate of fire, damage, health, extra guns
 
 ## Menus and Flow
 - [x] Level select with locked/unlocked states
