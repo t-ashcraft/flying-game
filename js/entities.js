@@ -166,6 +166,117 @@
     }
   }
 
+  class Boss {
+    constructor(config) {
+      this.x = config.x;
+      this.y = config.y;
+      this.width = config.width;
+      this.height = config.height;
+      this.speed = config.speed;
+      this.maxHealth = config.maxHealth;
+      this.health = this.maxHealth;
+      this.lungeSpeed = config.lungeSpeed;
+      this.state = "patrol";
+      this.stateTimer = 0;
+      this.direction = 1;
+      this.nextHorde = this.randomRange(2.5, 4.5);
+      this.nextLunge = this.randomRange(3.5, 6.5);
+      this.isDead = false;
+      this.lungeActive = false;
+    }
+
+    randomRange(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    update(dt) {
+      if (this.isDead) {
+        return;
+      }
+      this.stateTimer += dt;
+      this.nextHorde -= dt;
+      this.nextLunge -= dt;
+
+      if (this.state === "patrol") {
+        this.x += this.direction * this.speed * dt;
+        const leftBound = this.width / 2 + 20;
+        const rightBound = Game.config.width - this.width / 2 - 20;
+        if (this.x <= leftBound || this.x >= rightBound) {
+          this.direction *= -1;
+        }
+
+        if (this.nextLunge <= 0) {
+          this.state = "windup";
+          this.stateTimer = 0;
+          this.lungeActive = false;
+          this.nextLunge = this.randomRange(4, 6.5);
+        }
+      }
+
+      if (this.state === "windup") {
+        if (this.stateTimer >= 0.8) {
+          this.state = "lunge";
+          this.stateTimer = 0;
+          this.lungeActive = true;
+        }
+      }
+
+      if (this.state === "lunge") {
+        this.y += this.lungeSpeed * dt;
+        if (this.y >= Game.config.height - 0) {
+          this.state = "recover";
+          this.stateTimer = 0;
+        }
+      }
+
+      if (this.state === "recover") {
+        this.y -= this.lungeSpeed * dt;
+        if (this.y <= 90) {
+          this.y = 90;
+          this.state = "patrol";
+          this.stateTimer = 0;
+          this.lungeActive = false;
+        }
+      }
+    }
+
+    draw(ctx) {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+
+      if (this.state === "windup") {
+        ctx.strokeStyle = "rgba(255, 94, 94, 0.7)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, this.height / 2);
+        ctx.lineTo(0, Game.config.height - this.y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ff8a65";
+      ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+
+      const barWidth = this.width;
+      const barHeight = 6;
+      const healthRatio = Math.max(0, this.health / this.maxHealth);
+      ctx.fillStyle = "#0b1220";
+      ctx.fillRect(-barWidth / 2, -this.height / 2 - 12, barWidth, barHeight);
+      ctx.fillStyle = "#ff5252";
+      ctx.fillRect(-barWidth / 2, -this.height / 2 - 12, barWidth * healthRatio, barHeight);
+
+      ctx.restore();
+    }
+
+    getRect() {
+      return {
+        x: this.x - this.width / 2,
+        y: this.y - this.height / 2,
+        width: this.width,
+        height: this.height
+      };
+    }
+  }
+
   Game.resetPlayer = () => {
     const startX = Game.config.width / 2;
     const startY = Game.config.height - 80;
@@ -274,6 +385,20 @@
       drift: 42,
       frequency: 2.4,
       color: "#ffd166"
+    });
+  };
+
+  Game.createBoss = (difficulty) => {
+    const tankyBase = 60 * (1 + (difficulty - 1) * 0.18);
+    const maxHealth = Math.round(tankyBase * 100);
+    return new Boss({
+      x: Game.config.width / 2,
+      y: 90,
+      width: Math.round(Game.config.width * 0.33),
+      height: 80,
+      speed: 110,
+      maxHealth,
+      lungeSpeed: 620
     });
   };
 })();

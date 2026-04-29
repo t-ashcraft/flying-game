@@ -43,7 +43,8 @@
           durationMs: 30000,
           difficulty: 5,
           spawnIntervalMs: 700,
-          tankyChance: 0.46
+          tankyChance: 0.46,
+          isBoss: true
         }
       ];
     }

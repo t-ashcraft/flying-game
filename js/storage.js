@@ -14,6 +14,17 @@
         speed: 320
       }
     },
+    defaults: {
+      money: 0,
+      unlockedLevel: 0,
+      upgrades: {
+        guns: 1,
+        rateOfFire: 4,
+        damage: 10,
+        maxHealth: 100,
+        speed: 320
+      }
+    },
 
     load() {
       const raw = localStorage.getItem(this.key);
@@ -32,6 +43,11 @@
 
     save() {
       localStorage.setItem(this.key, JSON.stringify(this.data));
+    },
+
+    reset() {
+      this.data = JSON.parse(JSON.stringify(this.defaults));
+      this.save();
     }
   };
 })();

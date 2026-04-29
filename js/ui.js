@@ -20,7 +20,8 @@
         menu: document.getElementById("screen-menu"),
         select: document.getElementById("screen-select"),
         shop: document.getElementById("screen-shop"),
-        gameover: document.getElementById("screen-gameover")
+        gameover: document.getElementById("screen-gameover"),
+        win: document.getElementById("screen-win")
       };
 
       this.levelList = document.getElementById("level-list");
@@ -51,6 +52,15 @@
 
       document.getElementById("btn-gameover-back").addEventListener("click", () => {
         Game.setState("select");
+      });
+
+      document.getElementById("btn-win-continue").addEventListener("click", () => {
+        Game.setState("select");
+      });
+
+      document.getElementById("btn-win-restart").addEventListener("click", () => {
+        Game.resetProgress();
+        Game.setState("menu");
       });
     },
 
@@ -109,14 +119,15 @@
 
         const current = Game.storage.data.upgrades[upgrade.key];
         const isMaxed = current >= upgrade.max;
-        const costLabel = isMaxed ? "Maxed" : `$${upgrade.cost}`;
+        const cost = Game.getUpgradeCost(upgrade, current);
+        const costLabel = isMaxed ? "Maxed" : cost !== null ? `$${cost}` : "N/A";
 
         const label = document.createElement("span");
         label.textContent = `${upgrade.name} (${current}/${upgrade.max})`;
 
         const button = document.createElement("button");
         button.textContent = costLabel;
-        button.disabled = isMaxed || Game.storage.data.money < upgrade.cost;
+        button.disabled = isMaxed || cost === null || Game.storage.data.money < cost;
         button.addEventListener("click", () => {
           Game.purchaseUpgrade(upgrade.key);
           this.renderShop();

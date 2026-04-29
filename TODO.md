@@ -25,7 +25,7 @@
 ## Levels
 - Level data with themes and difficulty scaling
 - 5 levels with 30s timers
-- Boss level logic and boss behavior
+- [x] Boss level logic and boss behavior
 - Enemy spawn waves per level
 
 ## Economy and Upgrades

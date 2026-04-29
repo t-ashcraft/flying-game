@@ -9,6 +9,7 @@
   Game.enemies = [];
   Game.levelEarnings = 0;
   Game.floatingTexts = [];
+  Game.boss = null;
   Game.lastTime = 0;
   Game.accumulator = 0;
 
@@ -42,10 +43,11 @@
       Game.updatePlayer(dt);
       Game.updateBullets(dt);
       Game.updateEnemies(dt);
+      Game.updateBoss(dt);
       Game.handleCollisions();
       Game.updateFloatingTexts(dt);
 
-      if (Game.levelTimer >= Game.currentLevel.durationMs / 1000) {
+      if (!Game.boss && Game.levelTimer >= Game.currentLevel.durationMs / 1000) {
         Game.completeLevel();
       }
 
@@ -65,6 +67,7 @@
 
     if (Game.state === "playing") {
       Game.drawEnemies(Game.ctx);
+      Game.drawBoss(Game.ctx);
       Game.drawPlayer(Game.ctx);
       Game.drawBullets(Game.ctx);
       Game.drawFloatingTexts(Game.ctx);
@@ -81,6 +84,9 @@
     Game.enemies = [];
     Game.spawnTimer = 0;
     Game.floatingTexts = [];
+    const isBossLevel =
+      Game.currentLevel.isBoss || levelIndex === Game.levels.list.length - 1;
+    Game.boss = isBossLevel ? Game.createBoss(Game.currentLevel.difficulty) : null;
     Game.resetPlayer();
     Game.setState("playing");
   };
@@ -94,6 +100,10 @@
       Game.currentLevelIndex + 1
     );
     Game.storage.save();
+    if (Game.currentLevelIndex >= Game.levels.list.length - 1) {
+      Game.setState("win");
+      return;
+    }
     Game.setState("shop");
   };
 
@@ -109,6 +119,11 @@
   };
 
   Game.updateEnemies = (dt) => {
+    if (Game.boss) {
+      Game.enemies.forEach((enemy) => enemy.update(dt));
+      Game.enemies = Game.enemies.filter((enemy) => !enemy.isDead);
+      return;
+    }
     Game.spawnTimer += dt;
     const interval = Game.currentLevel.spawnIntervalMs / 1000;
 
@@ -123,6 +138,44 @@
 
   Game.drawEnemies = (ctx) => {
     Game.enemies.forEach((enemy) => enemy.draw(ctx));
+  };
+
+  Game.updateBoss = (dt) => {
+    if (!Game.boss) {
+      return;
+    }
+
+    Game.boss.update(dt);
+
+    if (Game.boss.health <= 0) {
+      Game.boss.isDead = true;
+      Game.boss = null;
+      Game.completeLevel();
+      return;
+    }
+
+    if (Game.boss.nextHorde <= 0 && Game.boss.state === "patrol") {
+      const isTanky = Game.boss.health <= Game.boss.maxHealth * 0.5;
+      Game.spawnBossHorde(isTanky);
+      Game.boss.nextHorde = Game.boss.randomRange(3, 5.5);
+    }
+  };
+
+  Game.drawBoss = (ctx) => {
+    if (Game.boss) {
+      Game.boss.draw(ctx);
+    }
+  };
+
+  Game.spawnBossHorde = (isTanky) => {
+    const type = isTanky ? "bruiser" : "scout";
+    const baseX = Game.boss ? Game.boss.x : Game.config.width / 2;
+    const spread = 160;
+    for (let i = 0; i < 5; i += 1) {
+      const offset = (i - 2) * (spread / 4);
+      const x = Math.max(40, Math.min(Game.config.width - 40, baseX + offset));
+      Game.enemies.push(Game.createEnemy(type, x, -30, Game.currentLevel.difficulty));
+    }
   };
 
   Game.spawnEnemy = () => {
@@ -173,6 +226,22 @@
       }
     });
 
+    if (Game.boss && !Game.boss.isDead) {
+      Game.bullets.forEach((bullet) => {
+        if (bullet.isDead) {
+          return;
+        }
+        if (Game.isBulletHitBoss(bullet, Game.boss)) {
+          bullet.isDead = true;
+          Game.boss.health -= bullet.damage;
+        }
+      });
+
+      if (Game.boss.lungeActive && Game.rectsOverlap(Game.getPlayerRect(), Game.boss.getRect())) {
+        Game.player.health = 0;
+      }
+    }
+
     Game.player.health = Math.max(0, Game.player.health);
   };
 
@@ -199,6 +268,10 @@
     const dx = bullet.x - closestX;
     const dy = bullet.y - closestY;
     return dx * dx + dy * dy <= bullet.radius * bullet.radius;
+  };
+
+  Game.isBulletHitBoss = (bullet, boss) => {
+    return Game.isBulletHitEnemy(bullet, boss);
   };
 
   Game.addFloatingText = (text, x, y) => {
@@ -231,11 +304,34 @@
       return;
     }
     const current = Game.storage.data.upgrades[key];
-    if (current >= upgrade.max || Game.storage.data.money < upgrade.cost) {
+    const cost = Game.getUpgradeCost(upgrade, current);
+    if (current >= upgrade.max || cost === null || Game.storage.data.money < cost) {
       return;
     }
-    Game.storage.data.money -= upgrade.cost;
+    Game.storage.data.money -= cost;
     Game.storage.data.upgrades[key] = Math.min(current + upgrade.step, upgrade.max);
     Game.storage.save();
+  };
+
+  Game.getUpgradeCost = (upgrade, current) => {
+    if (upgrade.costs) {
+      const target = Math.min(current + upgrade.step, upgrade.max);
+      return upgrade.costs[target] ?? null;
+    }
+    return upgrade.cost ?? null;
+  };
+
+  Game.resetProgress = () => {
+    Game.storage.reset();
+    Game.currentLevelIndex = 0;
+    Game.selectedLevelIndex = 0;
+    Game.levelEarnings = 0;
+    Game.bullets = [];
+    Game.enemies = [];
+    Game.boss = null;
+    Game.floatingTexts = [];
+    Game.ui.renderLevelList();
+    Game.ui.renderShop();
+    Game.ui.updateHud();
   };
 })();
