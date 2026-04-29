@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rocket Run</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud">
+        <div class="hud-row">
+          <span id="hud-level">Level 1</span>
+          <span id="hud-money">$0</span>
+        </div>
+        <div class="hud-row">
+          <span id="hud-health">Health: 100</span>
+          <span id="hud-state">Menu</span>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Game canvas"></canvas>
+
+        <section id="screen-menu" class="screen is-visible">
+          <h1>Rocket Run</h1>
+          <p>Top-down shooter. Upgrade your ship between levels.</p>
+          <div class="screen-actions">
+            <button id="btn-start">Start</button>
+          </div>
+        </section>
+
+        <section id="screen-select" class="screen">
+          <h2>Select Level</h2>
+          <div id="level-list" class="level-list"></div>
+          <div class="screen-actions">
+            <button id="btn-select-back">Back</button>
+          </div>
+        </section>
+
+        <section id="screen-shop" class="screen">
+          <h2>Shop</h2>
+          <div id="shop-list" class="shop-list"></div>
+          <div class="screen-actions">
+            <button id="btn-shop-play">Play Level</button>
+            <button id="btn-shop-back">Back</button>
+          </div>
+        </section>
+
+        <section id="screen-gameover" class="screen">
+          <h2>Game Over</h2>
+          <p id="gameover-reason">Your ship was destroyed.</p>
+          <div class="screen-actions">
+            <button id="btn-retry">Retry</button>
+            <button id="btn-gameover-back">Back to Select</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="help">
+        <span>Move: WASD / Arrows</span>
+        <span>Fire: Space</span>
+      </footer>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/entities.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/levels.js"></script>
+    <script src="js/upgrades.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/api.js"></script>
+  </body>
+</html>
